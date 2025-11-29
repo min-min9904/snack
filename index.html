@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>짱구의 우당탕탕 야식 성격 테스트</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 구글 폰트 (Jua: 귀여운 느낌의 한글 폰트) -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind 설정 및 커스텀 스타일 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'shin-red': '#FF5E5E',
+                        'shin-yellow': '#FFD93D',
+                        'shin-blue': '#6BCB77',
+                        'shin-sky': '#4D96FF',
+                    },
+                    fontFamily: {
+                        'jua': ['Jua', 'sans-serif'],
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'wiggle': 'wiggle 1s ease-in-out infinite',
+                        'pop-in': 'popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                    },
+                    keyframes: {
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' },
+                        },
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.5)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #FFF5E4; /* 따뜻한 배경색 */
+            overflow-x: hidden;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* 짱구 잠옷 패턴 배경 효과 */
+        .bg-pattern {
+            background-image: radial-gradient(#6BCB77 15%, transparent 16%), radial-gradient(#FF5E5E 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            opacity: 0.1;
+        }
+        /* 분석 바 스타일 */
+        .stat-bar-container {
+            @apply flex items-center justify-between w-full bg-gray-100 rounded-full h-8 px-1 relative overflow-hidden;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center relative">
+    
+    <!-- 배경 패턴 -->
+    <div class="absolute inset-0 bg-pattern z-0 pointer-events-none"></div>
+
+    <!-- 메인 컨테이너 -->
+    <div class="relative z-10 w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden m-4 border-4 border-shin-red">
+        
+        <!-- 상단 헤더 (짱구 눈썹 느낌) -->
+        <div class="bg-shin-red h-4 w-full"></div>
+
+        <!-- 1. 시작 화면 -->
+        <div id="start-screen" class="p-8 text-center flex flex-col items-center justify-center min-h-[500px]">
+            <!-- 짱구 이미지 (예시) -->
+            <img src="https://via.placeholder.com/200x200/FFD93D/000000?text=%EC%A7%B1%EA%B5%AC+%EC%95%BC%EC%8B%9D" alt="짱구" class="w-48 h-48 mx-auto mb-4 rounded-full border-4 border-shin-red animate-wiggle object-cover">
+            <h1 class="text-4xl text-gray-800 mb-2 leading-tight">짱구의 우당탕탕<br><span class="text-shin-red">야식 성격 테스트</span></h1>
+            <p class="text-gray-500 mb-8 text-lg">야식 취향으로 알아보는<br>나의 숨겨진 떡잎방범대 포지션!</p>
+            
+            <div class="space-y-2 mb-8">
+                <div class="flex justify-center space-x-4 text-3xl animate-bounce-slow">
+                    <span>🍕</span><span>🍗</span><span>🍜</span><span>🥓</span>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="w-full bg-shin-yellow hover:bg-yellow-300 text-red-600 text-2xl py-4 rounded-xl shadow-lg transform transition active:scale-95 border-b-4 border-yellow-500">
+                테스트 시작하기! 🍑
+            </button>
+        </div>
+
+        <!-- 2. 게임(질문) 화면 -->
+        <div id="game-screen" class="hidden p-6 min-h-[500px] flex flex-col">
+            <!-- 진행바 -->
+            <div class="w-full bg-gray-200 rounded-full h-4 mb-6 border-2 border-gray-300">
+                <div id="progress-bar" class="bg-shin-red h-full rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- 질문 영역 -->
+            <div class="flex-grow flex flex-col justify-center">
+                <h2 id="question-text" class="text-2xl text-center text-gray-800 mb-8 break-keep leading-relaxed animate-pop-in">
+                    질문이 여기에 나옵니다.
+                </h2>
+
+                <!-- 선택지 버튼들 -->
+                <div class="space-y-4">
+                    <button onclick="selectOption('A')" id="btn-a" class="w-full bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 p-4 rounded-2xl flex items-center transition card-hover group text-left">
+                        <span id="emoji-a" class="text-4xl mr-4 group-hover:scale-110 transition">🅰️</span>
+                        <span id="text-a" class="text-lg text-gray-700 font-bold">선택지 A</span>
+                    </button>
+
+                    <button onclick="selectOption('B')" id="btn-b" class="w-full bg-red-50 hover:bg-red-100 border-2 border-red-200 p-4 rounded-2xl flex items-center transition card-hover group text-left">
+                        <span id="emoji-b" class="text-4xl mr-4 group-hover:scale-110 transition">🅱️</span>
+                        <span id="text-b" class="text-lg text-gray-700 font-bold">선택지 B</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 결과 화면 -->
+        <div id="result-screen" class="hidden p-8 text-center min-h-[500px] flex flex-col items-center justify-center animate-pop-in">
+            <!-- 결과 짱구 이미지 (예시) -->
+            <img src="https://via.placeholder.com/300x200/6BCB77/FFFFFF?text=%EA%B2%B0%EA%B3%BC+%EC%BA%90%EB%A6%AD%ED%84%B0" alt="결과 짱구" id="result-img" class="w-64 h-auto mx-auto mb-6 rounded-lg shadow-md animate-bounce-slow border-4 border-white">
+
+            <p class="text-xl text-gray-500 mb-2">당신의 야식 MBTI는...</p>
+            <h2 id="mbti-result" class="text-5xl text-shin-red mb-6 font-black tracking-widest bg-yellow-100 px-4 py-2 rounded-lg transform -rotate-2">ESTJ</h2>
+            
+            <div class="relative w-full mb-6">
+                <div class="absolute -top-6 -left-2 text-4xl animate-wiggle">✨</div>
+                <h3 id="character-name" class="text-2xl text-gray-800 font-bold mb-2">캐릭터 이름</h3>
+                <div class="text-6xl mb-4" id="character-emoji">😎</div>
+                <div class="bg-gray-50 p-4 rounded-xl border-2 border-dashed border-gray-300">
+                    <p id="result-desc" class="text-gray-700 text-lg break-keep leading-relaxed">
+                        결과 설명이 여기에 들어갑니다.
+                    </p>
+                </div>
+                
+                <!-- 추가된 부분: 야식 성분 분석표 -->
+                <div class="mt-6 bg-white p-4 rounded-xl border-2 border-shin-blue text-left">
+                    <h4 class="text-lg font-bold text-shin-red mb-3 text-center">🧪 나의 야식 성분표</h4>
+                    <div id="stats-container" class="space-y-3 text-sm font-bold text-gray-600">
+                        <!-- JS로 그래프가 생성되어 들어갑니다 -->
+                    </div>
+                </div>
+
+                <div class="absolute -bottom-4 -right-2 text-4xl animate-bounce">🍩</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 w-full mt-4">
+                <button onclick="shareResult()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 py-3 rounded-xl font-bold transition">
+                    링크 공유 🔗
+                </button>
+                <button onclick="restartGame()" class="bg-shin-red hover:bg-red-500 text-white py-3 rounded-xl font-bold shadow-md transition">
+                    다시 하기 🔄
+                </button>
+            </div>
+        </div>
+
+        <!-- 하단 장식 -->
+        <div class="bg-shin-yellow h-4 w-full"></div>
+    </div>
+
+    <!-- JavaScript 로직 -->
+    <script>
+        // --- 1. 데이터 설정 (야식 밸런스 게임 질문) ---
+        const questions = [
+            {
+                id: 1,
+                type: 'EI',
+                q: "불금! 야식이 땡기는 밤, 당신의 선택은?",
+                a: { text: "친구들 다 불러! 왁자지껄 치킨 파티!", emoji: "🎉", value: "E" },
+                b: { text: "넷플릭스 켜고 이불 속에서 혼자 즐기는 컵라면", emoji: "🛌", value: "I" }
+            },
+            {
+                id: 2,
+                type: 'SN',
+                q: "치킨을 시키려는데 메뉴가 고민된다!",
+                a: { text: "실패 없는 맛! 늘 먹던 후라이드 반 양념 반!", emoji: "🍗", value: "S" },
+                b: { text: "새로 나온 민트초코 치킨? 왠지 궁금해서 도전!", emoji: "🌿", value: "N" }
+            },
+            {
+                id: 3,
+                type: 'TF',
+                q: "친구가 '나 우울해서 마라탕 먹었어'라고 카톡을 보냈다.",
+                a: { text: "오 맵기는 몇 단계? 어디서 시켰어? (정보 중심)", emoji: "🍲", value: "T" },
+                b: { text: "무슨 일 있었어? ㅠㅠ 맛있는 거 먹고 기분 풀어 (공감 중심)", emoji: "🥺", value: "F" }
+            },
+            {
+                id: 4,
+                type: 'JP',
+                q: "야식을 먹기로 결심했다! 주문은 어떻게?",
+                a: { text: "배달앱 리뷰 별점순 정렬 후 꼼꼼히 비교해서 주문", emoji: "📱", value: "J" },
+                b: { text: "그냥 지금 당장 눈앞에 보이는 전단지 보고 전화", emoji: "📞", value: "P" }
+            }
+        ];
+
+        // --- 2. 결과 데이터 ---
+        const resultTypes = {
+            'ESTJ': { name: "잔소리 대마왕 봉미선", emoji: "👩🏻‍🦱", desc: "야식도 영양성분표 보고 먹을 스타일! 할인 쿠폰은 필수! 하지만 가족이 먹고 싶다면 쿨하게 쏨!" },
+            'ESTP': { name: "천방지축 짱구", emoji: "🤪", desc: "먹고 싶으면 먹어야 해! 초코비부터 피망 없는 햄버거까지, 맛있는 건 참지 않는 행동파!" },
+            'ESFJ': { name: "다정한 훈이", emoji: "🍙", desc: "친구들이 뭐 먹고 싶어? 난 다 좋아! 다수결에 따르는 평화주의자 야식 러버." },
+            'ESFP': { name: "파티광 쌈바 훌라후프", emoji: "💃", desc: "오늘 밤은 찢어야 해! 야식과 함께 춤을! 흥이 넘쳐서 먹는 시간보다 떠드는 시간이 더 김." },
+            'ENTJ': { name: "열정 만수르 유치원 원장님", emoji: "🕶️", desc: "야식 메뉴 선정도 카리스마 있게! '오늘 야식은 족발로 통일합니다. 실시!'" },
+            'ENTP': { name: "엉뚱한 발명왕 박사님", emoji: "⚗️", desc: "라면에 마요네즈랑 식초를 넣어볼까? 괴식도 즐기는 창의적인 미식가!" },
+            'ENFJ': { name: "사랑꾼 신혼부부", emoji: "💕", desc: "우리 자기 아~ 해봐! 야식 먹는 분위기와 로맨스가 더 중요한 감성파." },
+            'ENFP': { name: "꿈꾸는 흰둥이", emoji: "🐶", desc: "솜사탕 맛 뼈다귀는 없을까? 먹으면서 엉뚱한 상상을 펼치는 귀염둥이." },
+            'ISTJ': { name: "성실한 회사원 신형만", emoji: "👔", desc: "퇴근 후 맥주 한 잔과 땅콩. 정해진 루틴대로 하루를 마무리하는 것이 최고의 행복!" },
+            'ISTP': { name: "마이웨이 액션가면", emoji: "🦸‍♂️", desc: "배고프면 먹고 아니면 말고. 귀찮은 건 딱 질색, 효율적으로 배만 채우면 OK!" },
+            'ISFJ': { name: "수줍은 짝사랑녀 이슬이 누나", emoji: "🥰", desc: "상대방이 좋아하는 메뉴를 조용히 기억해뒀다가 주문해주는 세심한 배려왕." },
+            'ISFP': { name: "예술가 맹구", emoji: "🤧", desc: "돌맹이 모양 초콜릿... 콧물 맛 사탕... 남들은 모르는 자신만의 확고한 취향이 있음." },
+            'INTJ': { name: "엘리트 철수", emoji: "🤓", desc: "야식 섭취가 수면 질에 미치는 영향을 분석함. 하지만 프리미엄 푸딩은 못 참지!" },
+            'INTP': { name: "은둔형 고수 건담로봇", emoji: "🤖", desc: "방 구석에서 혼자 최고급 야식을 즐김. 맛에 대한 철학이 굉장히 심오함." },
+            'INFJ': { name: "미스터리한 옆집 아줌마", emoji: "🤫", desc: "조용히 야식을 먹으며 세상의 이치를 고민함. 겉으론 평범해 보이지만 속은 깊음." },
+            'INFP': { name: "감성 폭발 유리", emoji: "🐰", desc: "야식 먹다가 드라마 보고 눈물 콧물 쏟음. 리얼 소꿉놀이하다가 욱할 수도 있으니 주의!" }
+        };
+
+        // --- 3. 성분 분석 텍스트 데이터 (새로 추가됨) ---
+        const traitDescriptions = {
+            'E': { label: '에너지', text: '여럿이 먹는게 좋아! (외향)', color: 'bg-red-400' },
+            'I': { label: '에너지', text: '혼밥이 편해! (내향)', color: 'bg-blue-400' },
+            'S': { label: '인식', text: '아는 맛이 최고! (현실)', color: 'bg-orange-400' },
+            'N': { label: '인식', text: '신메뉴 도전! (직관)', color: 'bg-purple-400' },
+            'T': { label: '판단', text: '가성비 분석! (이성)', color: 'bg-green-400' },
+            'F': { label: '판단', text: '기분이 중요해! (감성)', color: 'bg-pink-400' },
+            'J': { label: '계획', text: '미리 주문 예약! (계획)', color: 'bg-indigo-400' },
+            'P': { label: '계획', text: '지금 당장 시켜! (즉흥)', color: 'bg-yellow-400' }
+        };
+
+        // --- 4. 상태 변수 ---
+        let currentStep = 0;
+        let scores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+
+        // --- 5. 함수 정의 ---
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('flex');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentStep];
+            const progress = ((currentStep + 1) / questions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            document.getElementById('question-text').innerText = `Q${currentStep + 1}. ${q.q}`;
+            document.getElementById('text-a').innerText = q.a.text;
+            document.getElementById('emoji-a').innerText = q.a.emoji;
+            document.getElementById('text-b').innerText = q.b.text;
+            document.getElementById('emoji-b').innerText = q.b.emoji;
+        }
+
+        function selectOption(choice) {
+            const q = questions[currentStep];
+            const selectedValue = choice === 'A' ? q.a.value : q.b.value;
+            scores[selectedValue]++;
+            currentStep++;
+
+            if (currentStep < questions.length) {
+                renderQuestion();
+                const qText = document.getElementById('question-text');
+                qText.classList.remove('animate-pop-in');
+                void qText.offsetWidth;
+                qText.classList.add('animate-pop-in');
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('flex');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            let mbti = "";
+            let resultTraits = []; // 결과 성향을 저장할 배열
+
+            // E vs I
+            if (scores.E >= scores.I) { mbti += "E"; resultTraits.push('E'); } else { mbti += "I"; resultTraits.push('I'); }
+            // S vs N
+            if (scores.S >= scores.N) { mbti += "S"; resultTraits.push('S'); } else { mbti += "N"; resultTraits.push('N'); }
+            // T vs F
+            if (scores.T >= scores.F) { mbti += "T"; resultTraits.push('T'); } else { mbti += "F"; resultTraits.push('F'); }
+            // J vs P
+            if (scores.J >= scores.P) { mbti += "J"; resultTraits.push('J'); } else { mbti += "P"; resultTraits.push('P'); }
+
+            const resultData = resultTypes[mbti];
+
+            // 텍스트 업데이트
+            document.getElementById('mbti-result').innerText = mbti;
+            document.getElementById('character-name').innerText = resultData.name;
+            document.getElementById('character-emoji').innerText = resultData.emoji;
+            document.getElementById('result-desc').innerText = resultData.desc;
+
+            // 성분표 생성
+            const statsContainer = document.getElementById('stats-container');
+            statsContainer.innerHTML = ''; // 초기화
+
+            resultTraits.forEach(trait => {
+                const data = traitDescriptions[trait];
+                // 게이지 바 HTML 생성
+                const html = `
+                    <div class="flex items-center space-x-2">
+                        <span class="w-12 text-xs text-gray-400 text-right">${data.label}</span>
+                        <div class="flex-grow bg-gray-100 rounded-full h-8 relative overflow-hidden flex items-center">
+                             <div class="h-full ${data.color} flex items-center justify-center text-white text-xs w-full animate-pop-in">
+                                ${data.text}
+                             </div>
+                        </div>
+                    </div>
+                `;
+                statsContainer.innerHTML += html;
+            });
+        }
+
+        function restartGame() {
+            currentStep = 0;
+            scores = { E:0, I:0, S:0, N:0, T:0, F:0, J:0, P:0 };
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function shareResult() {
+            alert("친구들에게 이 테스트를 공유해보세요! (URL이 복사되었다고 칩시다! 😉)");
+        }
+    </script>
+</body>
+</html>
